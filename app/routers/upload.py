@@ -177,6 +177,30 @@ def build_router(store: JobStore, settings: Settings) -> APIRouter:
             raise HTTPException(status_code=404, detail="Invalid job ID")
         return _serialize_job(job, request, settings)
 
+    @router.post("/jobs/{job_id}/generate", response_model=JobAcceptedResponse, status_code=202)
+    async def generate_full_pipeline(request: Request, job_id: str) -> JobAcceptedResponse:
+        # Async counterpart to /api/process for an already-uploaded job (which
+        # may carry multiple angles or video-derived frames, unlike /api/generate
+        # and /api/jobs which only accept a single fresh image). Runs the full
+        # mesh + CAD + FreeCAD pipeline on a background thread and returns
+        # immediately so the client can poll GET /jobs/{job_id} for progress
+        # instead of holding one HTTP request open for the whole pipeline -
+        # a crash or stall mid-pipeline then shows up as a stuck "processing"
+        # status the client can detect and time out on, rather than a hung
+        # connection with no information at all.
+        job = store.get(job_id)
+        if not job:
+            raise HTTPException(status_code=404, detail="Invalid job ID")
+        store.update(job_id, status="queued", progress=0.15, message="Processing queued")
+        _start_thread(store, settings, job_id, run_mesh=True, run_cad=True, run_freecad=True)
+        return JobAcceptedResponse(
+            job_id=job_id,
+            status="queued",
+            progress=0.15,
+            message="Processing queued",
+            status_url=str(request.url_for("get_job", job_id=job_id)),
+        )
+
     return router
 
 

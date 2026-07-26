@@ -12,6 +12,7 @@
     "@react-three/drei": "latest",
     "@react-three/fiber": "latest",
     "heic2any": "latest",
+    "idb-keyval": "^6.3.0",
     "lucide-react": "latest",
     "next": "latest",
     "react": "latest",

@@ -30,6 +30,15 @@ function variationFor(index: number, frame: number): number {
   return hash % VARIATIONS.length;
 }
 
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+}
+
+function initialCharStates(length: number): CharState[] {
+  const phase = prefersReducedMotion() ? "settled" : "hidden";
+  return Array.from({ length }, () => ({ phase, variation: 0 }));
+}
+
 export function Typer({ text, className = "" }: { text: string; className?: string }) {
   const layout = useMemo(() => {
     const words = text.split(" ");
@@ -40,16 +49,17 @@ export function Typer({ text, className = "" }: { text: string; className?: stri
   }, [text]);
   const total = useMemo(() => text.replace(/ /g, "").length, [text]);
 
-  const [states, setStates] = useState<CharState[]>(() =>
-    Array.from({ length: total }, () => ({ phase: "hidden", variation: 0 }))
-  );
+  const [states, setStates] = useState<CharState[]>(() => initialCharStates(total));
+  // Reset the reveal state during render (not in an effect) when the text
+  // itself changes, instead of triggering an extra setState-driven re-render.
+  const [trackedTotal, setTrackedTotal] = useState(total);
+  if (total !== trackedTotal) {
+    setTrackedTotal(total);
+    setStates(initialCharStates(total));
+  }
 
   useEffect(() => {
-    if (total === 0) return;
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      setStates(Array.from({ length: total }, () => ({ phase: "settled", variation: 0 })));
-      return;
-    }
+    if (total === 0 || prefersReducedMotion()) return;
 
     const frameMs = 1000 / FPS;
     // One sweep = every char takes its turn, plus the trailing settle + pause.

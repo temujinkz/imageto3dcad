@@ -59,10 +59,20 @@ export type JobResponse = {
   preview_model_url?: string;
   full_model_url?: string;
   files?: ProcessResponse["files"];
+  cad_summary?: CadSummary;
   freecad?: FreeCADFiles;
   warnings?: string[];
   mesh_source?: string | null;
   mesh_is_high_fidelity?: boolean;
+  error?: string | null;
+};
+
+export type JobAcceptedResponse = {
+  job_id: string;
+  status: JobStatus;
+  progress: number;
+  message: string;
+  status_url: string;
 };
 
 export type WorkflowStep =
