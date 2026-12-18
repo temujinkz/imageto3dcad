@@ -1,5 +1,7 @@
 # image-to-3D-CAD
 
+![Upload screen: Turn a photo into a 3D model](docs/screenshot.jpg)
+
 Turn a single object photo into a real 3D mesh (GLB/OBJ/STL) **and** a CAD STEP
 file. Next.js frontend + FastAPI backend. Heavy 3D reconstruction runs on cloud
 GPUs (Meshy / Tripo / fal), so your machine stays cool; a local, dependency-only
@@ -8,7 +10,7 @@ engine is the offline fallback so the output is **never a box**.
 ## What changed / how it works now
 
 The old pipeline emitted a literal `.box()` whenever no 3D engine was configured
-(which was always, on a laptop with no GPU) — so a perfume bottle came out as a
+(which was always, on a laptop with no GPU), so a perfume bottle came out as a
 cuboid. That is fixed. The mesh step is now a **provider chain**:
 
 ```
@@ -23,19 +25,19 @@ IMAGE_TO_3D_PROVIDER=auto   # first available wins:
   3D solid: a **solid of revolution** for bottle/cup/vase-like shapes, or a
   distance-transform **"inflated" pillow** for everything else. Stylized, not
   photoreal, but always a genuine 3D shape with depth. This is the guaranteed
-  fallback — there is no `.box()` path anymore.
-- Force one engine withh `IMAGE_TO_3D_PROVIDER=meshy|silhouette|mock|…`.
+  fallback; there is no `.box()` path anymore.
+- Force one engine with `IMAGE_TO_3D_PROVIDER=meshy|silhouette|mock|…`.
 
 ### STEP / CAD (the priority output)
 
-Two tracks, best-first, for an AutoCAD-openable STEP — never a bounding box:
+Two tracks, best-first, for an AutoCAD-openable STEP, never a bounding box:
 
 1. **Gemini parametric** (`GEMINI_API_KEY`): Gemini looks at the photo and
    returns a stack of CAD primitives (e.g. perfume = cylinder body + frustum
    shoulder + neck + cap) with millimetre dimensions, which CadQuery turns into a
    **clean, small, editable STEP** (~15–30 KB). Ideal for AutoCAD.
 2. **Tessellated solid** (no key needed): the reconstructed mesh is sewn into a
-   STEP solid via OpenCASCADE — faithful to the shape, faceted, larger (~5–15 MB).
+   STEP solid via OpenCASCADE: faithful to the shape, faceted, larger (~5–15 MB).
 3. If neither is possible, STL/OBJ are still exported and `step_generated` is
    `false` with a clear reason.
 
@@ -48,7 +50,7 @@ Response metadata: `step_generated`, `step_quality`
 |-----|----------|---------|
 | `WAVESPEED_API_KEY` | wavespeed.ai (pay-per-use) | **Recommended.** Hunyuan3D V3 high-fidelity mesh on WaveSpeed's GPU. Tried first in `auto`. |
 | `MESHY_API_KEY` | meshy.ai (API is paid) | High-fidelity mesh on Meshy's GPU. |
-| `GEMINI_API_KEY` | Google AI Studio | **Recommended.** Clean parametric STEP for AutoCAD (called over REST — no SDK). |
+| `GEMINI_API_KEY` | Google AI Studio | **Recommended.** Clean parametric STEP for AutoCAD (called over REST, no SDK). |
 | `TRIPO_API_KEY` | platform.tripo3d.ai | Fallback cloud mesh provider. |
 | `FAL_KEY` (+`FAL_MODEL`) | fal.ai | Optional SOTA geometry (Hunyuan3D-2 / TRELLIS). |
 | `LUMA_API_KEY` / `CSM_API_KEY` | Luma / CSM | Optional cloud providers. |
@@ -63,12 +65,12 @@ high-fidelity mesh **and** a clean parametric STEP.
 ## Endpoints
 
 - `GET /health`
-- `GET /api/capabilities` — reports which providers/keys are configured
-- `POST /api/upload` (also `POST /api/upload-image`) — upload image(s)/video
-- `POST /api/process` — synchronous: runs mesh + CAD + FreeCAD, returns everything
-- `POST /api/generate` / `POST /api/jobs` — upload + queue the full pipeline (async)
-- `POST /api/jobs/{job_id}/generate-mesh` / `.../generate-cad` — async single steps
-- `GET /api/jobs/{job_id}` — status/progress/artifacts
+- `GET /api/capabilities`: reports which providers/keys are configured
+- `POST /api/upload` (also `POST /api/upload-image`): upload image(s)/video
+- `POST /api/process`: runs (synchronously) mesh + CAD + FreeCAD, returns everything
+- `POST /api/generate` / `POST /api/jobs`: upload + queue the full pipeline (async)
+- `POST /api/jobs/{job_id}/generate-mesh` / `.../generate-cad`: async single steps
+- `GET /api/jobs/{job_id}`: status/progress/artifacts
 - `GET /api/files/{job_id}/{filename}` (alias: `GET /api/jobs/{job_id}/artifacts/{filename}`)
 
 ### Response fields (additive; existing frontend still works)
@@ -105,7 +107,7 @@ cp .env.example .env.local               # then add your keys to .env.local
 python3 -m uvicorn app.main:app --reload --port 8000
 ```
 
-Frontend (dev, hot reload) — set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`
+Frontend (dev, hot reload): set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`
 in `.env.local`, then:
 
 ```bash
