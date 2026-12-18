@@ -14,7 +14,7 @@ from ..models import JobAcceptedResponse, JobStatusResponse, ProcessRequest, Pro
 from ..services.background import create_masked_image
 from ..services.cad_service import generate_flat_part_cad
 from ..services.freecad_service import prepare_freecad_exports
-from ..services.image_convert import SUPPORTED_EXTENSIONS, VIDEO_EXTENSIONS, save_upload_as_png
+from ..services.image_convert import VIDEO_EXTENSIONS, save_upload_as_png
 from ..services.mesh_service import generate_mesh_assets
 from ..services import quality
 from ..services.video_frames import extract_key_frames
